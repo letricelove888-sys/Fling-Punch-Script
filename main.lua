@@ -1,6 +1,9 @@
--- All-in-one Combat GUI (Website Version)
+-- All-in-one Combat GUI (Punch = E Key)
 
-local player = game.Players.LocalPlayer
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
 local char = player.Character or player.CharacterAdded:Wait()
 local hum = char:WaitForChild("Humanoid")
 local hrp = char:WaitForChild("HumanoidRootPart")
@@ -29,17 +32,18 @@ title.Text = "Combat GUI"
 title.TextScaled = true
 title.TextColor3 = Color3.new(1,1,1)
 
--- Punch Button
-local punchBtn = Instance.new("TextButton", frame)
-punchBtn.Position = UDim2.new(0.1,0,0.3,0)
-punchBtn.Size = UDim2.new(0.8,0,0.25,0)
-punchBtn.Text = "Punch"
-punchBtn.TextScaled = true
-punchBtn.BackgroundColor3 = Color3.fromRGB(200,60,60)
+-- Info Label
+local info = Instance.new("TextLabel", frame)
+info.Position = UDim2.new(0.1,0,0.32,0)
+info.Size = UDim2.new(0.8,0,0.2,0)
+info.BackgroundTransparency = 1
+info.Text = "Press E to Punch"
+info.TextScaled = true
+info.TextColor3 = Color3.fromRGB(200,200,200)
 
 -- Fling Toggle Button
 local flingBtn = Instance.new("TextButton", frame)
-flingBtn.Position = UDim2.new(0.1,0,0.62,0)
+flingBtn.Position = UDim2.new(0.1,0,0.6,0)
 flingBtn.Size = UDim2.new(0.8,0,0.25,0)
 flingBtn.Text = "Touch Fling: OFF"
 flingBtn.TextScaled = true
@@ -47,18 +51,22 @@ flingBtn.BackgroundColor3 = Color3.fromRGB(80,80,80)
 
 -- Punch Animation
 local anim = Instance.new("Animation")
-anim.AnimationId = "rbxassetid://484200742"
+anim.AnimationId = "rbxassetid://484200742" -- punch animation
 local punchTrack = hum:LoadAnimation(anim)
 
+-- States
 local flingEnabled = false
 local punching = false
+local punchCooldown = 0.6
 
--- Punch Logic
-punchBtn.MouseButton1Click:Connect(function()
+-- Punch Function
+local function punch()
 	if punching then return end
 	punching = true
+
 	punchTrack:Play()
 
+	-- Hitbox
 	local hitbox = Instance.new("Part")
 	hitbox.Size = Vector3.new(4,4,4)
 	hitbox.Transparency = 1
@@ -72,22 +80,35 @@ punchBtn.MouseButton1Click:Connect(function()
 		if otherChar and otherChar ~= char then
 			local ohrp = otherChar:FindFirstChild("HumanoidRootPart")
 			if ohrp then
-				ohrp.Velocity = hrp.CFrame.LookVector * 80 + Vector3.new(0,40,0)
+				ohrp.Velocity =
+					hrp.CFrame.LookVector * 90 +
+					Vector3.new(0,45,0)
 			end
 		end
 	end
 
 	task.wait(0.15)
 	hitbox:Destroy()
-	task.wait(0.3)
+
+	task.wait(punchCooldown)
 	punching = false
+end
+
+-- E Key Detection
+UIS.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.KeyCode == Enum.KeyCode.E then
+		punch()
+	end
 end)
 
 -- Toggle Fling
 flingBtn.MouseButton1Click:Connect(function()
 	flingEnabled = not flingEnabled
 	flingBtn.Text = "Touch Fling: " .. (flingEnabled and "ON" or "OFF")
-	flingBtn.BackgroundColor3 = flingEnabled and Color3.fromRGB(60,200,60) or Color3.fromRGB(80,80,80)
+	flingBtn.BackgroundColor3 =
+		flingEnabled and Color3.fromRGB(60,200,60)
+		or Color3.fromRGB(80,80,80)
 end)
 
 -- Touch Fling Logic
