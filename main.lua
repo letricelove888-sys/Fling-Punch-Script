@@ -1,4 +1,4 @@
--- All-in-one Combat GUI (Punch = E Key)
+-- All-in-one Combat GUI (R6 Punch Version)
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -22,8 +22,7 @@ frame.BorderSizePixel = 0
 frame.Active = true
 frame.Draggable = true
 
-local corner = Instance.new("UICorner", frame)
-corner.CornerRadius = UDim.new(0,14)
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,14)
 
 local title = Instance.new("TextLabel", frame)
 title.Size = UDim2.new(1,0,0,35)
@@ -32,7 +31,6 @@ title.Text = "Combat GUI"
 title.TextScaled = true
 title.TextColor3 = Color3.new(1,1,1)
 
--- Info Label
 local info = Instance.new("TextLabel", frame)
 info.Position = UDim2.new(0.1,0,0.32,0)
 info.Size = UDim2.new(0.8,0,0.2,0)
@@ -41,7 +39,6 @@ info.Text = "Press E to Punch"
 info.TextScaled = true
 info.TextColor3 = Color3.fromRGB(200,200,200)
 
--- Fling Toggle Button
 local flingBtn = Instance.new("TextButton", frame)
 flingBtn.Position = UDim2.new(0.1,0,0.6,0)
 flingBtn.Size = UDim2.new(0.8,0,0.25,0)
@@ -49,24 +46,43 @@ flingBtn.Text = "Touch Fling: OFF"
 flingBtn.TextScaled = true
 flingBtn.BackgroundColor3 = Color3.fromRGB(80,80,80)
 
--- Punch Animation
+-- 🔥 R6 PUNCH ANIMATION SETUP
 local anim = Instance.new("Animation")
-anim.AnimationId = "rbxassetid://484200742" -- punch animation
-local punchTrack = hum:LoadAnimation(anim)
+anim.AnimationId = "rbxassetid://484200742" -- R6 punch
 
--- States
-local flingEnabled = false
+local punchTrack
 local punching = false
 local punchCooldown = 0.6
+local flingEnabled = false
 
--- Punch Function
+local function loadPunchAnimation()
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = hum
+	end
+	punchTrack = animator:LoadAnimation(anim)
+end
+
+loadPunchAnimation()
+
+-- Reload on respawn
+player.CharacterAdded:Connect(function(newChar)
+	char = newChar
+	hum = char:WaitForChild("Humanoid")
+	hrp = char:WaitForChild("HumanoidRootPart")
+	loadPunchAnimation()
+end)
+
+-- 👊 Punch Logic
 local function punch()
 	if punching then return end
 	punching = true
 
-	punchTrack:Play()
+	if punchTrack then
+		punchTrack:Play()
+	end
 
-	-- Hitbox
 	local hitbox = Instance.new("Part")
 	hitbox.Size = Vector3.new(4,4,4)
 	hitbox.Transparency = 1
@@ -89,12 +105,11 @@ local function punch()
 
 	task.wait(0.15)
 	hitbox:Destroy()
-
 	task.wait(punchCooldown)
 	punching = false
 end
 
--- E Key Detection
+-- ⌨️ E Key
 UIS.InputBegan:Connect(function(input, gp)
 	if gp then return end
 	if input.KeyCode == Enum.KeyCode.E then
@@ -102,7 +117,7 @@ UIS.InputBegan:Connect(function(input, gp)
 	end
 end)
 
--- Toggle Fling
+-- 💥 Touch Fling Toggle
 flingBtn.MouseButton1Click:Connect(function()
 	flingEnabled = not flingEnabled
 	flingBtn.Text = "Touch Fling: " .. (flingEnabled and "ON" or "OFF")
@@ -111,7 +126,7 @@ flingBtn.MouseButton1Click:Connect(function()
 		or Color3.fromRGB(80,80,80)
 end)
 
--- Touch Fling Logic
+-- 🤝 Touch Fling Logic
 hrp.Touched:Connect(function(hit)
 	if not flingEnabled then return end
 	local otherChar = hit.Parent
